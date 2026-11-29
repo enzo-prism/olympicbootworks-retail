@@ -1,12 +1,20 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, type CSSProperties } from "react"
 import Link from "next/link"
 import { MapPin, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { seasonalScheduleNotice } from "@/data/locations"
 
 const DISMISS_STORAGE_KEY = "location-banner-dismissed"
+
+const bannerSparkles: { art: string; style: CSSProperties }[] = [
+  { art: "ob-art-snowflake", style: { top: "22%", left: "2.5%", width: 13, animationDelay: "0s" } },
+  { art: "ob-art-star", style: { top: "30%", left: "5.5%", width: 10, animationDelay: "0.45s" } },
+  { art: "ob-art-snowflake", style: { top: "18%", left: "8.5%", width: 9, animationDelay: "0.9s" } },
+  { art: "ob-art-star", style: { top: "26%", right: "7%", width: 10, animationDelay: "0.3s" } },
+  { art: "ob-art-snowflake", style: { top: "20%", right: "10%", width: 12, animationDelay: "0.7s" } },
+]
 
 export default function LocationBanner() {
   const [isVisible, setIsVisible] = useState(true)
@@ -57,6 +65,14 @@ export default function LocationBanner() {
 
   return (
     <div ref={bannerRef} className="bg-ink text-ink-foreground py-2 relative location-banner">
+      {/* Christmas (lib/seasonal.ts): snow and gold twinkles at the bar's edges, wide screens only */}
+      <span aria-hidden="true" className="ob-season-only pointer-events-none absolute inset-0 overflow-hidden">
+        <span className="hidden lg:block">
+          {bannerSparkles.map(({ art, style }, index) => (
+            <span key={index} className={`ob-art ${art} ob-banner-sparkle absolute block`} style={style} />
+          ))}
+        </span>
+      </span>
       <div className="container mx-auto pl-4 pr-14 md:px-14">
         {/* Mobile: one tappable line. The full shop details live on /contact. */}
         <Link

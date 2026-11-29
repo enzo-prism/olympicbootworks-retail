@@ -2,7 +2,7 @@
 
 import { ShopHours } from "@/components/shop-hours"
 import Link from "next/link"
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import {
   ArrowRight,
   Award,
@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button"
 import { sendGa4Event } from "@/lib/gtag"
 import { trackConversion } from "@/lib/track-conversion"
 import { fittingInquiryUrl } from "@/lib/fitting-inquiry"
+import { SeasonPlay, SnowFlurry } from "@/components/seasonal/season-client"
 import { featuredBikes, bikeDetailUrl, cheapestBikePrice, formatPrice, familyLabels } from "@/data/bikes"
 import { locationUrl, locations, phoneHref, seasonalScheduleNotice, type LocationData } from "@/data/locations"
 
@@ -77,6 +78,17 @@ const fitServices = [
     title: "Help with boots you own",
     text: "Bring in your current boots and we'll tell you honestly whether they can be made to fit.",
   },
+]
+
+// Christmas twinkles on the closing CTA, kept to the band's corners so
+// nothing sits behind the heading or buttons.
+const ctaSparkles: { art: string; style: CSSProperties }[] = [
+  { art: "ob-art-snowflake", style: { top: "9%", left: "4%", width: 16, animationDelay: "0s" } },
+  { art: "ob-art-star", style: { top: "20%", left: "11%", width: 11, animationDelay: "0.5s" } },
+  { art: "ob-art-snowflake", style: { top: "12%", left: "19%", width: 10, animationDelay: "0.9s" } },
+  { art: "ob-art-star", style: { bottom: "10%", right: "5%", width: 13, animationDelay: "0.3s" } },
+  { art: "ob-art-snowflake", style: { bottom: "18%", right: "13%", width: 12, animationDelay: "0.75s" } },
+  { art: "ob-art-star", style: { bottom: "8%", left: "6%", width: 10, animationDelay: "0.2s" } },
 ]
 
 function SectionEyebrow({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -153,9 +165,25 @@ export default function HomeClient() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary-light)/0.35),transparent_55%)]"
           aria-hidden="true"
         />
-        <div className="container relative mx-auto grid items-center gap-12 px-4 py-12 md:py-16 lg:min-h-[calc(100svh-4rem-var(--banner-height,2.5rem))] lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+        {/* Christmas (lib/seasonal.ts): night ridge, one snow flurry, and a chairlift delivering gifts */}
+        <div aria-hidden="true" className="ob-season-only ob-hero-ridge pointer-events-none" />
+        <SnowFlurry />
+        <div aria-hidden="true" className="ob-season-only ob-lift pointer-events-none">
+          <span className="ob-lift-run">
+            <span className="ob-lift-chair pointer-events-auto">
+              <span className="ob-art ob-art-chair" />
+            </span>
+          </span>
+        </div>
+        <div className="ob-hero-pad container relative mx-auto grid items-center gap-12 px-4 py-12 md:py-16 lg:min-h-[calc(100svh-4rem-var(--banner-height,2.5rem))] lg:grid-cols-[1.05fr_1fr] lg:gap-14">
           <div className="flex flex-col items-start">
-            <StockPill onDark>In stock for 2026–27</StockPill>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <StockPill onDark>In stock for 2026–27</StockPill>
+              <p className="ob-season-inline items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] py-1 pl-1 pr-3.5 text-xs font-semibold tracking-wide text-white sm:text-sm">
+                <span aria-hidden="true" className="ob-art ob-art-boot block w-6 shrink-0 sm:w-7" />
+                Merry Christmas from Tahoe
+              </p>
+            </div>
             <h1 className="mt-6 text-[2.6rem] font-semibold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">
               Ski boots in stock.
               <span className="mt-1 block italic text-white/70">Fit and ready to go.</span>
@@ -285,6 +313,9 @@ export default function HomeClient() {
           <div className="mx-auto mb-12 max-w-2xl text-center">
             <SectionEyebrow className="mb-3">Custom Boot Fitting</SectionEyebrow>
             <h2 className="text-3xl font-semibold md:text-5xl">Walk in. Get fit. Go ski.</h2>
+            <SeasonPlay className="ob-season-only ob-tracks mx-auto mt-4 h-5 w-56 md:h-6 md:w-72" threshold={0.9}>
+              <span className="ob-art ob-art-tracks" />
+            </SeasonPlay>
             <p className="mt-4 text-muted-foreground md:text-lg">
               Buying boots here isn&apos;t picking a box off a shelf. Every pair comes with a fitting built around
               your feet, your stance, and how you ski.
@@ -493,6 +524,17 @@ export default function HomeClient() {
       <section className="relative overflow-hidden bg-ink py-16 text-ink-foreground md:py-24">
         <SiteImage src="/images/shop-exterior.jpg" alt="" fill sizes="100vw" className="object-cover opacity-25" />
         <div className="absolute inset-0 bg-gradient-to-b from-ink/80 to-ink" aria-hidden="true" />
+        {/* Christmas: a stocking with a fitted boot inside, and a few twinkles in the corners */}
+        <SeasonPlay className="ob-season-only ob-stocking-wrap pointer-events-none absolute right-3 top-0 z-10 w-10 sm:right-[7%] sm:w-14 lg:right-[11%] lg:w-[72px]">
+          <span className="ob-stocking pointer-events-auto">
+            <span className="ob-art ob-art-stocking" />
+          </span>
+        </SeasonPlay>
+        <SeasonPlay className="ob-season-only ob-cta-sparkles pointer-events-none absolute inset-0">
+          {ctaSparkles.map(({ art, style }, index) => (
+            <span key={index} className={`ob-art ${art} ob-cta-sparkle absolute block`} style={style} />
+          ))}
+        </SeasonPlay>
         <div className="container relative mx-auto px-4 text-center">
           <StockPill onDark>Stocked &amp; ready</StockPill>
           <h2 className="mx-auto mt-6 max-w-3xl text-4xl font-semibold md:text-6xl">Your next boots are on the wall.</h2>

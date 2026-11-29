@@ -112,6 +112,16 @@ Email, phone, and test-ride actions measure contact intent. Shop appointment rec
 
 The banner uses the stock notice in `data/locations.ts`. Shop pages, cards and footers use the same file’s date-based schedule. The request date and browser updates use America/Los_Angeles. The store JSON-LD includes the validity dates, split weekday intervals and dated holiday overrides.
 
+### Seasonal design layer (Christmas 2026)
+
+The decorations are separate from the hours above and never carry hours, closures, offers or claims. `lib/seasonal.ts` holds the window (Nov 27 to Dec 31, inclusive, America/Los_Angeles). An inline `<head>` script in `app/layout.tsx` sets `<html data-ob-season="christmas">` before first paint, plus `data-ob-motion="ok"` when the visitor allows motion (no reduced motion, no Save-Data). If anything fails, the site keeps its normal design. Every seasonal style is in the "Seasonal layer" block at the end of `app/globals.css`. The art is SVG in `public/seasonal/christmas-2026/`, used as CSS backgrounds, so nothing downloads or shifts out of season.
+
+- What it adds: a chairlift carrying a gift over the hero, one snow flurry per session, a ridge with a lit lodge, a Santa hat on the logo, a greeting pill, banner sparkles, corduroy tracks under "Walk in. Get fit. Go ski.", a boot in a stocking on the closing call to action, a footer greeting, a snowy 404 and a seasonal favicon.
+- Motion rules: it animates only transform, opacity and clip-path. One-off animations end within 5 seconds, and loops run on hover or stop after a few cycles. Below-the-fold moments start when scrolled into view. Decorative art is `aria-hidden` and never sits behind text or buttons.
+- Preview and QA: `?season=christmas` previews the season for the tab, `?season=off` opts this browser out, and `?season=auto` resets to the calendar.
+- Tests: `tests/seasonal.test.mjs` covers the date boundaries, preview, opt-out, reset, reduced motion and fail-closed behaviour.
+- Retire it: after Dec 31 it switches off by itself. To remove it entirely, set `activeSeason` to `null`, or delete the layer.
+
 ## Release checks
 
 GitHub Actions runs `pnpm check` for pull requests and pushes to `main`. A release is ready for Replit only after lint, strict TypeScript, unit tests, and the production build pass. After publishing, verify the custom domain, homepage, `/e-bikes`, all model routes, `/boot-fitting`, email links, phone links, mobile navigation, the Fantic wordmark asset, and the public-domain redirects: `/shop` → `/e-bikes`, `/shop/boots` → `/boot-fitting`, and apex `https://olympicbootworks.com/<path>` → `https://www.olympicbootworks.com/<path>` with the query string kept (all 308, no localhost).

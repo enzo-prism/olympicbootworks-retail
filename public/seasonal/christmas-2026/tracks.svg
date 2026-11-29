@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 44" preserveAspectRatio="none">
+  <!-- Olympic Bootworks · Christmas 2026: fresh tracks carving across the corduroy -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M6 34C52 34 78 10 130 10S206 36 252 30 300 12 314 10" stroke="#1c5a86" stroke-width="3"/>
+    <path d="M6 41C54 41 82 17 132 17S210 43 256 37 302 19 316 17" stroke="#1c5a86" stroke-width="3"/>
+    <path d="M6 37.5C53 37.5 80 13.5 131 13.5S208 39.5 254 33.5" stroke="#5fa3d3" stroke-width="1.2" stroke-dasharray="1.5 4" opacity=".8"/>
+  </g>
+</svg>

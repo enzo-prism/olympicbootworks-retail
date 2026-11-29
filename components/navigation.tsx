@@ -147,7 +147,11 @@ export default function Navigation() {
       )}
     >
       <div className="container mx-auto px-4 h-full flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 py-2" aria-label="Olympic Bootworks Home">
+        <Link href="/" className="relative flex items-center gap-2 py-2" aria-label="Olympic Bootworks Home">
+          {/* Christmas (lib/seasonal.ts): a Santa hat on the logo */}
+          <span aria-hidden="true" className="ob-season-only ob-hat pointer-events-none absolute -left-1.5 top-0.5 z-10 w-[26px]">
+            <span className="ob-art ob-art-hat" />
+          </span>
           <div className="relative h-10 w-10 overflow-hidden">
             <Image
               src="/images/logo-small.png"

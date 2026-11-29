@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 36">
+  <!-- Olympic Bootworks · Christmas 2026: a Santa hat for the logo -->
+  <path d="M5 26C6.5 14 14.6 4.4 27 4c6.4-.2 11 3.6 12 9.4-3.8-3-8.8-2.6-11.4 1-2.4 3.4-1.6 7.6.4 11.6z" fill="#c8323f"/>
+  <path d="M27 4c6.4-.2 11 3.6 12 9.4-3.8-3-8.8-2.6-11.4 1C25 10 24 7 27 4z" fill="#97212d" opacity=".5"/>
+  <path d="M10 22c2.4-8 7.6-13.4 14.6-15" stroke="#ffffff" stroke-width="1.6" opacity=".3" fill="none" stroke-linecap="round"/>
+  <rect x="2" y="22.6" width="31" height="10.4" rx="5.2" fill="#f6f9fc"/>
+  <g fill="#d7e3ef"><circle cx="9" cy="29.4" r="1.6"/><circle cx="17" cy="30" r="1.4"/><circle cx="25" cy="29.2" r="1.6"/></g>
+  <circle cx="38.6" cy="14.6" r="4.8" fill="#f6f9fc"/>
+  <circle cx="37.4" cy="13.4" r="1.6" fill="#ffffff"/>
+</svg>

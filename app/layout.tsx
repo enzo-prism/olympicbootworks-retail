@@ -13,6 +13,7 @@ import ScrollToTop from "@/components/scroll-to-top"
 import { TrackingConsent } from "@/components/tracking-consent"
 import { Suspense } from "react"
 import SeoJsonLd from "@/components/seo-jsonld"
+import { activeSeason, buildSeasonScript } from "@/lib/seasonal"
 
 // Self-hosted at build time via next/font — no runtime Google requests, zero CLS.
 const inter = Inter({
@@ -86,6 +87,8 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${fraunces.variable}`}>
       <head>
+        {/* Seasonal layer: decides the season before first paint (lib/seasonal.ts). */}
+        {activeSeason ? <script dangerouslySetInnerHTML={{ __html: buildSeasonScript(activeSeason) }} /> : null}
         <SeoJsonLd />
       </head>
       <body className="font-sans">
