@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 30" preserveAspectRatio="none">
+<!-- Olympic Bootworks · Christmas 2026: settled snow along the top of the boot-wall photo -->
+<defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#eef4fa"/><stop offset="1" stop-color="#c3d3e6"/></linearGradient></defs>
+<path d="M0 22C0 10 6 7 16 6 60 2 92 7 140 4S236 1 290 5 380 2 440 4 540 6 590 3 640 6 640 22C632 18 624 16 612 17 600 19 596 24 588 23 576 21 566 15 548 16 530 17 520 14 500 15 484 16 476 22 466 21 452 19 444 14 420 15 380 17 352 13 330 15 318 16 314 25 306 24 296 22 290 15 270 15 240 15 220 12 196 14 182 15 178 20 170 19 158 18 150 13 128 14 96 15 70 12 50 14 38 15 34 21 26 20 16 19 10 15 0 22Z" fill="url(#c)"/>
+<path d="M16 6C60 2 92 7 140 4S236 1 290 5 380 2 440 4 540 6 590 3" fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 140">
+<!-- Olympic Bootworks · Christmas 2026: lit bulbs, layer a (halo, lit glass, hot core) -->
+<defs><radialGradient id="hg"><stop offset="0" stop-color="#3fd17f" stop-opacity=".62"/><stop offset=".32" stop-color="#3fd17f" stop-opacity=".26"/><stop offset="1" stop-color="#3fd17f" stop-opacity="0"/></radialGradient><radialGradient id="ha"><stop offset="0" stop-color="#ffab3d" stop-opacity=".62"/><stop offset=".32" stop-color="#ffab3d" stop-opacity=".26"/><stop offset="1" stop-color="#ffab3d" stop-opacity="0"/></radialGradient><radialGradient id="hb"><stop offset="0" stop-color="#4fb2ff" stop-opacity=".62"/><stop offset=".32" stop-color="#4fb2ff" stop-opacity=".26"/><stop offset="1" stop-color="#4fb2ff" stop-opacity="0"/></radialGradient><radialGradient id="hr"><stop offset="0" stop-color="#ff4f5d" stop-opacity=".62"/><stop offset=".32" stop-color="#ff4f5d" stop-opacity=".26"/><stop offset="1" stop-color="#ff4f5d" stop-opacity="0"/></radialGradient></defs>
+<circle cx="70.2" cy="18.4" r="21.3" fill="url(#hg)"/><circle cx="340.2" cy="22.7" r="21.3" fill="url(#hg)"/>
+<circle cx="124.2" cy="23.9" r="21.3" fill="url(#ha)"/><circle cx="178.2" cy="27.1" r="21.3" fill="url(#ha)"/><circle cx="394.2" cy="16.5" r="21.3" fill="url(#ha)"/>
+<circle cx="232.2" cy="28" r="21.3" fill="url(#hb)"/>
+<circle cx="286.2" cy="26.5" r="21.3" fill="url(#hr)"/>
+<path fill="#62e09a" d="M70.2 12.2c3.3 0 4.5 3.3 4.3 6-0.4 3.3-2.3 5.5-4.3 7-2-1.5-3.9-3.8-4.3-7-0.3-2.8 1-6 4.3-6zM340.2 16.4c3.3 0 4.5 3.3 4.3 6-0.4 3.3-2.3 5.5-4.3 7-2-1.5-3.9-3.8-4.3-7-0.3-2.8 1-6 4.3-6z"/>
+<path fill="#ffc56e" d="M124.2 17.7c3.3 0 4.5 3.3 4.3 6-0.4 3.3-2.3 5.5-4.3 7-2-1.5-3.9-3.8-4.3-7-0.3-2.8 1-6 4.3-6zM178.2 20.9c3.3 0 4.5 3.3 4.3 6-0.4 3.3-2.3 5.5-4.3 7-2-1.5-3.9-3.8-4.3-7-0.3-2.8 1-6 4.3-6zM394.2 10.3c3.3 0 4.5 3.3 4.3 6-0.4 3.3-2.3 5.5-4.3 7-2-1.5-3.9-3.8-4.3-7-0.3-2.8 1-6 4.3-6z"/>
+<path fill="#86cfff" d="M232.2 21.7c3.3 0 4.5 3.3 4.3 6-0.4 3.3-2.3 5.5-4.3 7-2-1.5-3.9-3.8-4.3-7-0.3-2.8 1-6 4.3-6z"/>
+<path fill="#ff6b74" d="M286.2 20.3c3.3 0 4.5 3.3 4.3 6-0.4 3.3-2.3 5.5-4.3 7-2-1.5-3.9-3.8-4.3-7-0.3-2.8 1-6 4.3-6z"/>
+<g fill="#fffbea"><ellipse cx="70.2" cy="18.9" rx="1.6" ry="3.1"/><ellipse cx="124.2" cy="24.4" rx="1.6" ry="3.1"/><ellipse cx="178.2" cy="27.6" rx="1.6" ry="3.1"/><ellipse cx="232.2" cy="28.5" rx="1.6" ry="3.1"/><ellipse cx="286.2" cy="27" rx="1.6" ry="3.1"/><ellipse cx="340.2" cy="23.2" rx="1.6" ry="3.1"/><ellipse cx="394.2" cy="17" rx="1.6" ry="3.1"/></g>
+</svg>

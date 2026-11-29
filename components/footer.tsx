@@ -158,9 +158,14 @@ export default function Footer() {
 
         <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
           {/* Christmas (lib/seasonal.ts): seasonal greeting, shown only in season */}
-          <p className="ob-season-flex mb-5 items-center justify-center gap-2.5 text-balance font-medium text-foreground">
-            <span aria-hidden="true" className="ob-art ob-art-boot block w-7 shrink-0" />
-            Merry Christmas from the Olympic Bootworks crew. See you on the hill!
+          <p className="ob-season-flex ob-footer-greet mb-5 items-center justify-center gap-3 text-balance text-foreground">
+            <span aria-hidden="true" className="ob-footer-boot relative block w-8 shrink-0">
+              <span className="ob-art ob-art-boot relative block" />
+            </span>
+            <span className="font-display text-base italic md:text-lg">
+              <span className="ob-greet-xmas">Merry Christmas from the Olympic Bootworks crew. See you on the hill!</span>
+              <span className="ob-greet-ny">Happy New Year from the Olympic Bootworks crew. See you on the hill!</span>
+            </span>
           </p>
           <p>&copy; {new Date().getFullYear()} Olympic Bootworks. All rights reserved.</p>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">

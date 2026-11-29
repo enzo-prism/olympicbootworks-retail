@@ -5,7 +5,8 @@ import { readFile } from "node:fs/promises"
 import { loadTypescriptModule } from "./load-typescript-module.mjs"
 
 const seasonal = await loadTypescriptModule("../lib/seasonal.ts", import.meta.url)
-const { christmas2026, isSeasonInRange, buildSeasonScript, activeSeason } = seasonal
+const { christmas2026, isSeasonInRange, buildSeasonScript, activeSeason, seasonPhase, seasonDaypart, seasonSunsetMinutes } =
+  seasonal
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8")
 
@@ -52,11 +53,13 @@ function runHeadScript({ now, search = "", local = {}, session = {}, reducedMoti
   const localStorage = makeStorage(local, { broken: brokenStorage })
   const sessionStorage = makeStorage(session, { broken: brokenStorage })
   const RealDate = Date
+  const clock = { now }
   class FixedDate extends RealDate {
     constructor(...args) {
-      super(...(args.length ? args : [now]))
+      super(...(args.length ? args : [clock.now]))
     }
   }
+  const ticks = []
   const window = {
     location: { search },
     localStorage,
@@ -73,15 +76,26 @@ function runHeadScript({ now, search = "", local = {}, session = {}, reducedMoti
     URLSearchParams,
     Intl,
     Date: FixedDate,
+    setInterval: (fn, ms) => ticks.push({ fn, ms }),
   }
   vm.runInNewContext(buildSeasonScript(christmas2026), context)
   return {
     season: attrs.get("data-ob-season") ?? null,
     motion: attrs.get("data-ob-motion") ?? null,
+    phase: attrs.get("data-ob-phase") ?? null,
+    daypart: attrs.get("data-ob-daypart") ?? null,
+    paused: attrs.get("data-ob-paused") ?? null,
     icon: icon.get("href"),
     iconSizes: icon.get("sizes") ?? null,
     local: localStorage.map,
     session: sessionStorage.map,
+    ticks,
+    /** Move the stub clock and fire the interval the script registered. */
+    advance(to) {
+      clock.now = to
+      for (const t of ticks) t.fn()
+      return { phase: attrs.get("data-ob-phase") ?? null, daypart: attrs.get("data-ob-daypart") ?? null }
+    },
   }
 }
 
@@ -148,6 +162,93 @@ test("head script fails closed", () => {
   // Blocked storage still follows the calendar.
   assert.equal(runHeadScript({ now: IN_SEASON, brokenStorage: true }).season, "christmas")
   assert.equal(runHeadScript({ now: BEFORE, brokenStorage: true }).season, null)
+})
+
+// Pacific midnight is 08:00 UTC in December (PST, UTC-8).
+test("phase arc: advent, then eve at local midnight Dec 24, newyear at Dec 26, off at Jan 1", () => {
+  const at = (iso) => seasonPhase(christmas2026, new Date(iso))
+  assert.equal(at("2026-11-27T08:00:00Z"), "advent", "opening day")
+  assert.equal(at("2026-12-24T07:59:59Z"), "advent", "Dec 23, 11:59 PM")
+  assert.equal(at("2026-12-24T08:00:00Z"), "eve", "Dec 24 midnight")
+  assert.equal(at("2026-12-26T07:59:59Z"), "eve", "Christmas night 11:59 PM")
+  assert.equal(at("2026-12-26T08:00:00Z"), "newyear", "Dec 26 midnight")
+  assert.equal(at("2027-01-01T07:59:59Z"), "newyear", "New Year's Eve 11:59 PM")
+  assert.equal(isSeasonInRange(christmas2026, new Date("2027-01-01T08:00:00Z")), false, "Jan 1 midnight: off")
+
+  for (const [iso, phase] of [
+    ["2026-12-24T07:59:59Z", "advent"],
+    ["2026-12-24T08:00:00Z", "eve"],
+    ["2026-12-26T07:59:59Z", "eve"],
+    ["2026-12-26T08:00:00Z", "newyear"],
+    ["2027-01-01T07:59:59Z", "newyear"],
+  ]) {
+    assert.equal(runHeadScript({ now: iso }).phase, phase, `head script ${iso}`)
+  }
+  const jan1 = runHeadScript({ now: "2027-01-01T08:00:00Z" })
+  assert.equal(jan1.season, null)
+  assert.equal(jan1.phase, null, "no phase once the season is over")
+  assert.equal(jan1.daypart, null)
+})
+
+test("daypart: dusk runs 30 minutes either side of the Tahoe sunset, night until sunrise", () => {
+  // Dec 10 is in the Dec 8 week: sunset 16:33 PST, so dusk 16:03 to 17:03 (00:03 to 01:03 UTC on Dec 11).
+  assert.equal(seasonSunsetMinutes(christmas2026, new Date("2026-12-10T20:00:00Z")), 16 * 60 + 33)
+  const at = (iso) => seasonDaypart(christmas2026, new Date(iso))
+  assert.equal(at("2026-12-10T20:00:00Z"), "day", "noon")
+  assert.equal(at("2026-12-11T00:02:59Z"), "day", "16:02:59")
+  assert.equal(at("2026-12-11T00:03:00Z"), "dusk", "16:03 dusk opens")
+  assert.equal(at("2026-12-11T01:02:59Z"), "dusk", "17:02:59")
+  assert.equal(at("2026-12-11T01:03:00Z"), "night", "17:03 dusk closes")
+  assert.equal(at("2026-12-11T08:00:00Z"), "night", "midnight")
+  assert.equal(at("2026-12-11T15:04:59Z"), "night", "07:04:59")
+  assert.equal(at("2026-12-11T15:05:00Z"), "day", "07:05 sunrise")
+  // Late December sunsets drift later: Dec 29 week is 16:42, so 16:15 is still day.
+  assert.equal(at("2026-12-30T00:11:59Z"), "day", "Dec 29, 16:11:59")
+  assert.equal(at("2026-12-30T00:12:00Z"), "dusk", "Dec 29, 16:12")
+
+  for (const [iso, daypart] of [
+    ["2026-12-11T00:02:59Z", "day"],
+    ["2026-12-11T00:03:00Z", "dusk"],
+    ["2026-12-11T01:02:59Z", "dusk"],
+    ["2026-12-11T01:03:00Z", "night"],
+    ["2026-12-11T15:05:00Z", "day"],
+  ]) {
+    assert.equal(runHeadScript({ now: iso }).daypart, daypart, `head script ${iso}`)
+  }
+})
+
+test("head script re-checks the arc every 10 minutes while the tab is open", () => {
+  const r = runHeadScript({ now: "2026-12-11T00:00:00Z" })
+  assert.equal(r.daypart, "day")
+  assert.equal(r.ticks.length, 1)
+  assert.equal(r.ticks[0].ms, 10 * 60 * 1000)
+  assert.deepEqual(r.advance("2026-12-11T00:10:00Z"), { phase: "advent", daypart: "dusk" })
+  assert.deepEqual(r.advance("2026-12-24T08:00:00Z"), { phase: "eve", daypart: "night" })
+})
+
+test("?phase and ?daypart preview only while the season is on", () => {
+  const eve = runHeadScript({ now: IN_SEASON, search: "?season=christmas&phase=eve&daypart=night" })
+  assert.equal(eve.phase, "eve")
+  assert.equal(eve.daypart, "night")
+  assert.equal(runHeadScript({ now: IN_SEASON, search: "?phase=newyear&daypart=dusk" }).phase, "newyear")
+  assert.equal(runHeadScript({ now: IN_SEASON, search: "?daypart=dusk" }).daypart, "dusk")
+  const bogus = runHeadScript({ now: IN_SEASON, search: "?phase=easter&daypart=noon" })
+  assert.equal(bogus.phase, "advent", "unknown phase falls back to the calendar")
+  assert.equal(bogus.daypart, "day", "unknown daypart falls back to the clock")
+  for (const search of ["?phase=eve&daypart=night", "?season=off&phase=eve&daypart=night"]) {
+    const r = runHeadScript({ now: search.includes("off") ? IN_SEASON : BEFORE, search })
+    assert.equal(r.season, null, search)
+    assert.equal(r.phase, null, search)
+    assert.equal(r.daypart, null, search)
+  }
+})
+
+test("pause choice persists and only applies while the season is on", () => {
+  const paused = runHeadScript({ now: IN_SEASON, local: { "ob-season-paused": "1" } })
+  assert.equal(paused.paused, "true")
+  assert.equal(runHeadScript({ now: IN_SEASON }).paused, null)
+  assert.equal(runHeadScript({ now: BEFORE, local: { "ob-season-paused": "1" } }).paused, null)
+  assert.equal(runHeadScript({ now: IN_SEASON, brokenStorage: true }).paused, null, "blocked storage fails closed")
 })
 
 test("seasonal layer is decorative and leaves holiday hours untouched", async () => {

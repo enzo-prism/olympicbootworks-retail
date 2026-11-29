@@ -25,7 +25,15 @@ import { Button } from "@/components/ui/button"
 import { sendGa4Event } from "@/lib/gtag"
 import { trackConversion } from "@/lib/track-conversion"
 import { fittingInquiryUrl } from "@/lib/fitting-inquiry"
-import { SeasonPlay, SnowFlurry } from "@/components/seasonal/season-client"
+import {
+  HeroBackdrop,
+  HeroLift,
+  PhotoLightPool,
+  PhotoSnow,
+  PhotoSnowCap,
+  SeasonPauseButton,
+  SeasonPlay,
+} from "@/components/seasonal/season-client"
 import { featuredBikes, bikeDetailUrl, cheapestBikePrice, formatPrice, familyLabels } from "@/data/bikes"
 import { locationUrl, locations, phoneHref, seasonalScheduleNotice, type LocationData } from "@/data/locations"
 
@@ -165,23 +173,19 @@ export default function HomeClient() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary-light)/0.35),transparent_55%)]"
           aria-hidden="true"
         />
-        {/* Christmas (lib/seasonal.ts): night ridge, one snow flurry, and a chairlift delivering gifts */}
-        <div aria-hidden="true" className="ob-season-only ob-hero-ridge pointer-events-none" />
-        <SnowFlurry />
-        <div aria-hidden="true" className="ob-season-only ob-lift pointer-events-none">
-          <span className="ob-lift-run">
-            <span className="ob-lift-chair pointer-events-auto">
-              <span className="ob-art ob-art-chair" />
-            </span>
-          </span>
-        </div>
+        {/* Christmas (lib/seasonal.ts): dusk glow, stars, snow and the ridge with its lodge, behind the copy */}
+        <HeroBackdrop />
         <div className="ob-hero-pad container relative mx-auto grid items-center gap-12 px-4 py-12 md:py-16 lg:min-h-[calc(100svh-4rem-var(--banner-height,2.5rem))] lg:grid-cols-[1.05fr_1fr] lg:gap-14">
           <div className="flex flex-col items-start">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div className="ob-pill-row flex flex-wrap items-center gap-x-3 gap-y-2">
               <StockPill onDark>In stock for 2026–27</StockPill>
-              <p className="ob-season-inline items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] py-1 pl-1 pr-3.5 text-xs font-semibold tracking-wide text-white sm:text-sm">
+              <p className="ob-season-inline ob-greet relative items-center gap-2 overflow-hidden rounded-full border border-white/15 bg-white/[0.07] py-1 pl-1 pr-3.5 text-white">
                 <span aria-hidden="true" className="ob-art ob-art-boot block w-6 shrink-0 sm:w-7" />
-                Merry Christmas from Tahoe
+                <span className="ob-greet-text font-display text-[0.875rem] font-semibold italic tracking-normal sm:text-base">
+                  <span className="ob-greet-xmas">Merry Christmas from Tahoe</span>
+                  <span className="ob-greet-ny">Happy New Year from Tahoe</span>
+                </span>
+                <span aria-hidden="true" className="ob-art ob-art-star ob-greet-star block w-3.5 shrink-0" />
               </p>
             </div>
             <h1 className="mt-6 text-[2.6rem] font-semibold leading-[1.02] tracking-tight sm:text-6xl xl:text-7xl">
@@ -235,7 +239,9 @@ export default function HomeClient() {
                 sizes="(max-width: 1024px) 100vw, 45vw"
                 className="object-cover object-top"
               />
+              <PhotoLightPool />
             </div>
+            <PhotoSnowCap />
             <div className="absolute bottom-0 left-0 hidden w-[36%] overflow-hidden rounded-xl shadow-2xl ring-4 ring-ink sm:block lg:-left-8">
               <div className="relative aspect-square">
                 <SiteImage
@@ -249,12 +255,17 @@ export default function HomeClient() {
                 />
               </div>
             </div>
+            {/* Christmas: mid and near snow falling in front of the boot wall (behind the card) */}
+            <PhotoSnow />
             <div className="absolute bottom-3 right-3 rounded-lg bg-white/95 px-3 py-2 text-foreground shadow-lg backdrop-blur-sm sm:bottom-auto sm:right-4 sm:top-4 sm:px-4 sm:py-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stock">Ready to fit</p>
               <p className="mt-0.5 text-sm font-semibold">Olympic Valley &amp; South Lake</p>
             </div>
           </div>
         </div>
+        {/* Christmas: the chairlift strung with lights rides in from the right, above the photo */}
+        <HeroLift />
+        <SeasonPauseButton />
       </section>
 
       {/* Proof strip */}
@@ -525,8 +536,8 @@ export default function HomeClient() {
         <SiteImage src="/images/shop-exterior.jpg" alt="" fill sizes="100vw" className="object-cover opacity-25" />
         <div className="absolute inset-0 bg-gradient-to-b from-ink/80 to-ink" aria-hidden="true" />
         {/* Christmas: a stocking with a fitted boot inside, and a few twinkles in the corners */}
-        <SeasonPlay className="ob-season-only ob-stocking-wrap pointer-events-none absolute right-3 top-0 z-10 w-10 sm:right-[7%] sm:w-14 lg:right-[11%] lg:w-[72px]">
-          <span className="ob-stocking pointer-events-auto">
+        <SeasonPlay className="ob-season-only ob-stocking-wrap pointer-events-none absolute right-3 top-0 z-10 w-11 sm:right-[7%] sm:w-16 lg:right-[11%] lg:w-[84px]">
+          <span className="ob-stocking pointer-events-auto" data-ob-tap="">
             <span className="ob-art ob-art-stocking" />
           </span>
         </SeasonPlay>

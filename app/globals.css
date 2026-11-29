@@ -130,18 +130,25 @@ main {
   transition: padding-top 0.3s ease;
 }
 
+
 /* ==========================================================================
    Seasonal layer — Christmas 2026 ("alpine Christmas at the boot shop")
    --------------------------------------------------------------------------
-   The <head> script in lib/seasonal.ts sets <html data-ob-season="christmas">
-   from Nov 27 to Dec 31 (Tahoe time) before first paint, plus
-   data-ob-motion="ok" when motion is allowed (no reduced motion, no
-   Save-Data). Everything below is keyed off those attributes:
+   The <head> script in lib/seasonal.ts sets, before first paint:
+   - data-ob-season="christmas" from Nov 27 to Dec 31 (Tahoe time);
+   - data-ob-motion="ok" when motion is allowed (no reduced motion or
+     Save-Data);
+   - data-ob-phase: advent | eve (Dec 24-25) | newyear (Dec 26-31);
+   - data-ob-daypart: day | dusk | night (re-checked every 10 minutes);
+   - data-ob-paused when the visitor paused the looping decorations.
+   Everything below is keyed off those attributes:
    - `.ob-season-only` / `-flex` / `-inline` elements are display:none until
      the season is on, so there is no layout shift and their background-image
      art (public/seasonal/christmas-2026/) never downloads out of season.
-   - Animations use transform, opacity and clip-path only. Every one-off ends
-     within 5s; looping touches stop after a few cycles or play on hover.
+   - Animations use transform, opacity and clip-path only. One-offs end
+     within 5s. Loops (snow, twinkling bulbs, stars) have the hero's "Pause
+     holiday animations" button, rest while the hero is scrolled away, and
+     never run for reduced motion or Save-Data.
    These rules sit outside Tailwind's layers on purpose, so they beat display
    utilities. Put breakpoint visibility on an inner wrapper instead.
    ========================================================================== */
@@ -150,6 +157,32 @@ main {
   --season-berry: 355 60% 49%;
   --season-gold: 42 82% 67%;
   --season-snow: 210 50% 98%;
+}
+
+/* Light levels by daypart: lit but soft by day, glowing at dusk and night. */
+html[data-ob-season="christmas"] {
+  --ob-glow: 0.6;
+  --ob-stars: 0;
+  --ob-dusk: 0;
+  --ob-pool: 0.16;
+  --ob-lodge: 0.6;
+  --ob-halo: 0.45;
+}
+html[data-ob-season="christmas"][data-ob-daypart="dusk"] {
+  --ob-glow: 0.88;
+  --ob-stars: 0.55;
+  --ob-dusk: 1;
+  --ob-pool: 0.32;
+  --ob-lodge: 0.9;
+  --ob-halo: 0.8;
+}
+html[data-ob-season="christmas"][data-ob-daypart="night"] {
+  --ob-glow: 1;
+  --ob-stars: 1;
+  --ob-dusk: 0.3;
+  --ob-pool: 0.42;
+  --ob-lodge: 1;
+  --ob-halo: 1;
 }
 
 .ob-season-only,
@@ -173,7 +206,8 @@ html[data-ob-season="christmas"] .ob-season-inline {
   background-repeat: no-repeat;
   background-size: contain;
 }
-.ob-art-chair { aspect-ratio: 96 / 124; background-image: url("/seasonal/christmas-2026/chairlift.svg"); }
+.ob-art-chair-gift { aspect-ratio: 120 / 150; background-image: url("/seasonal/christmas-2026/chair-gift.svg"); }
+.ob-art-chair-tree { aspect-ratio: 120 / 150; background-image: url("/seasonal/christmas-2026/chair-tree.svg"); }
 .ob-art-snowflake { aspect-ratio: 1; background-image: url("/seasonal/christmas-2026/snowflake.svg"); }
 .ob-art-star { aspect-ratio: 1; background-image: url("/seasonal/christmas-2026/star.svg"); }
 .ob-art-hat { aspect-ratio: 44 / 36; background-image: url("/seasonal/christmas-2026/hat.svg"); }
@@ -185,103 +219,435 @@ html[data-ob-season="christmas"] .ob-season-inline {
   background-size: 100% 100%;
 }
 
-/* Hero: moonlit ridge with snowy pines and a glowing lodge along the bottom. */
-.ob-hero-ridge {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 64px;
-  background: url("/seasonal/christmas-2026/ridge.svg") center bottom / cover no-repeat;
+/* --------------------------------------------------------------------------
+   Hero greeting: set in the display face with a gold-foil finish.
+   -------------------------------------------------------------------------- */
+.ob-greet-text {
+  background: linear-gradient(100deg, #f6dc93 0%, #fff4cf 24%, #e8bd5c 48%, #f8e6ac 72%, #dcae4e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
-@media (min-width: 768px) {
-  .ob-hero-ridge { height: 92px; }
+.ob-greet-ny,
+.ob-greet-star {
+  display: none;
+}
+html[data-ob-phase="newyear"] .ob-greet-xmas {
+  display: none;
+}
+html[data-ob-phase="newyear"] .ob-greet-ny {
+  display: inline;
+}
+html[data-ob-phase="eve"] .ob-greet-star,
+html[data-ob-phase="newyear"] .ob-greet-star {
+  display: block;
+  filter: drop-shadow(0 0 4px hsl(42 90% 70% / 0.8));
+}
+html[data-ob-phase="eve"] .ob-greet,
+html[data-ob-phase="newyear"] .ob-greet {
+  border-color: hsl(var(--season-gold) / 0.45);
+}
+/* One slow foil highlight across the chip. */
+.ob-greet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 35%, hsl(48 100% 92% / 0.28) 50%, transparent 65%);
+  transform: translateX(-110%);
+}
+/* Small phones: the greeting gets its own line, clear of the chairlift. */
+@media (max-width: 639px) {
+  html[data-ob-season="christmas"] .ob-pill-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 399px) {
+  html[data-ob-phase] .ob-greet-star {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Hero backdrop (behind the copy): dusk glow, stars, far snow, the ridge.
+   -------------------------------------------------------------------------- */
+.ob-dusk {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, hsl(28 92% 62% / 0.3) 0, hsl(345 70% 58% / 0.13) 22%, transparent 50%);
+  opacity: var(--ob-dusk);
+  transition: opacity 2s ease;
+}
+.ob-stars {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 190px;
+  opacity: var(--ob-stars);
+  transition: opacity 2s ease;
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+.ob-stars-a,
+.ob-stars-b {
+  position: absolute;
+  inset: 0;
+  background: url("/seasonal/christmas-2026/stars.svg") 0 0 / 480px 240px repeat;
+}
+.ob-stars-b {
+  background-position: 230px 118px;
+  opacity: 0.6;
 }
 @media (min-width: 1024px) {
-  .ob-hero-ridge { height: 104px; }
+  .ob-stars {
+    height: 46%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent), linear-gradient(to right, rgb(0 0 0 / 0.3) 36%, #000 52%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, #000 40%, transparent), linear-gradient(to right, rgb(0 0 0 / 0.3) 36%, #000 52%);
+    mask-composite: intersect;
+  }
+}
+
+/* Snow: three depths. Each flake is a full-height column that slides its own
+   height (so the fall always spans its layer); the sprite on top sways. */
+.ob-snow {
+  position: absolute;
+  overflow: hidden;
+}
+.ob-snow-sky {
+  --k: 0.6;
+  inset: 0 0 auto 0;
+  height: 260px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
+  mask-image: linear-gradient(to bottom, #000 50%, transparent);
+}
+@media (min-width: 1024px) {
+  .ob-snow-sky {
+    --k: 1;
+    height: 100%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 97%), linear-gradient(to right, rgb(0 0 0 / 0.28) 38%, #000 52%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, #000 82%, transparent 97%), linear-gradient(to right, rgb(0 0 0 / 0.28) 38%, #000 52%);
+    mask-composite: intersect;
+  }
+}
+.ob-front-snow {
+  position: absolute;
+  top: -190px;
+  bottom: 0;
+  left: -6%;
+  right: -3%;
+}
+.ob-snow-front {
+  --k: 0.85;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+}
+.ob-flake {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: var(--s);
+  transform: translateY(-6%);
+}
+.ob-flake > i {
+  display: block;
+  width: var(--s);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  opacity: var(--o);
+  background: radial-gradient(circle, hsl(var(--season-snow)) 0 42%, hsl(var(--season-snow) / 0) 72%);
+}
+/* Near flakes: a pre-rendered soft-edged sprite (no live blur). */
+.ob-flake-near > i {
+  background: radial-gradient(circle, hsl(0 0% 100% / 0.95) 0, hsl(var(--season-snow) / 0.55) 34%, hsl(var(--season-snow) / 0) 70%);
+}
+.ob-flake-near > i.ob-flake-crystal {
+  border-radius: 0;
+  background: url("/seasonal/christmas-2026/snowflake.svg") center / contain no-repeat;
+}
+/* New Year: some mid flakes catch the light as gold glitter. */
+html[data-ob-phase="newyear"] .ob-flake-mid:nth-child(3n) > i {
+  background: radial-gradient(circle, #fff6d6 0 30%, hsl(42 85% 66% / 0.9) 46%, hsl(42 85% 66% / 0) 72%);
+}
+html:not([data-ob-motion="ok"]) .ob-snow {
+  display: none;
+}
+
+/* Ridge, pines and the lodge along the bottom, plus the lodge's lights on a
+   second, identically framed layer (ridge-glow.svg). Phones frame the right
+   of the ridge so the lodge stays in view. */
+.ob-ridge {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 72px;
+}
+.ob-ridge-base,
+.ob-ridge-lights,
+.ob-ridge-glow {
+  position: absolute;
+  inset: 0;
+}
+.ob-ridge-base,
+.ob-ridge-glow {
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: 88% 100%;
+}
+.ob-ridge-base { background-image: url("/seasonal/christmas-2026/ridge.svg"); }
+.ob-ridge-glow { background-image: url("/seasonal/christmas-2026/ridge-glow.svg"); }
+.ob-ridge-lights {
+  opacity: var(--ob-lodge);
+  transition: opacity 2s ease;
+}
+@media (min-width: 768px) {
+  .ob-ridge { height: 100px; }
+}
+@media (min-width: 1024px) {
+  .ob-ridge { height: 124px; }
+  .ob-ridge-base,
+  .ob-ridge-glow { background-position: 50% 100%; }
 }
 /* Keep the hero's last line clear of the ridge: art never sits behind text.
    The attribute is set before first paint, so this never shifts layout. */
-html[data-ob-season="christmas"] .ob-hero-pad { padding-bottom: 76px; }
+html[data-ob-season="christmas"] .ob-hero-pad { padding-bottom: 84px; }
 @media (min-width: 768px) {
-  html[data-ob-season="christmas"] .ob-hero-pad { padding-bottom: 104px; }
+  html[data-ob-season="christmas"] .ob-hero-pad { padding-bottom: 112px; }
 }
 @media (min-width: 1024px) {
-  html[data-ob-season="christmas"] .ob-hero-pad { padding-bottom: 116px; }
+  html[data-ob-season="christmas"] .ob-hero-pad { padding-bottom: 132px; }
 }
 
-/* Hero: a chairlift cable across the night sky, with a chair delivering gifts.
-   The cable box is rotated; the run slides along it and the chair counter-
-   rotates so it hangs straight. */
+/* --------------------------------------------------------------------------
+   The boot-wall photo: settled snow on its top edge and the bulbs' light
+   pooling on it (wide screens, where the strand hangs above it).
+   -------------------------------------------------------------------------- */
+.ob-snowcap {
+  position: absolute;
+  top: -9px;
+  left: -1.2%;
+  right: -1.2%;
+  height: 22px;
+  background: url("/seasonal/christmas-2026/snowcap.svg") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 3px hsl(214 60% 4% / 0.35));
+}
+.ob-photo-pool {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  opacity: var(--ob-pool);
+  transition: opacity 2s ease;
+  background:
+    radial-gradient(52% 32% at 18% 0%, hsl(34 100% 62% / 0.8), transparent 72%),
+    radial-gradient(40% 28% at 50% 0%, hsl(355 100% 65% / 0.55), transparent 72%),
+    radial-gradient(36% 26% at 82% 0%, hsl(145 62% 54% / 0.45), transparent 72%);
+}
+html[data-ob-season="christmas"] .ob-photo-pool {
+  display: none;
+}
+@media (min-width: 1024px) {
+  html[data-ob-season="christmas"] .ob-photo-pool {
+    display: block;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   The chairlift: a catenary cable strung with C9 bulbs, two chairs on wide
+   screens (a gift and a lit tree) and one on narrow ones.
+   The lift box has the cable art's aspect ratio. Each chair's "run" is a box
+   of the same size, so translate(%) of the run is a point on the cable in
+   art units: the glide keyframes below follow the same curve the art draws.
+   -------------------------------------------------------------------------- */
+.ob-lift-scene {
+  overflow: hidden;
+}
 .ob-lift {
   position: absolute;
-  top: 12px;
-  left: -2%;
-  right: -4%;
-  height: 0;
-  transform: rotate(-2.4deg);
-  transform-origin: 0 50%;
-}
-.ob-lift::before {
-  content: "";
-  position: absolute;
-  inset: -1px 0 auto 0;
-  height: 2px;
-  border-radius: 1px;
-  background: linear-gradient(90deg, transparent, hsl(210 30% 82% / 0.45) 12%, hsl(210 30% 88% / 0.7));
-}
-.ob-lift-run {
-  position: absolute;
   top: 0;
-  left: 82%;
-}
-.ob-lift-chair {
-  position: absolute;
-  top: -3px;
-  left: 0;
-  width: 36px;
-  transform: translateX(-50%) rotate(2.4deg);
-  transform-origin: 50% 0;
-}
-.ob-lift-chair .ob-art-chair {
-  display: block;
-  transform-origin: 50% 0;
-  filter: drop-shadow(0 6px 10px hsl(214 60% 4% / 0.45));
+  right: 0;
+  width: 100%;
+  aspect-ratio: 400 / 140;
 }
 @media (min-width: 640px) {
-  .ob-lift { top: 16px; }
-  .ob-lift-run { left: 86%; }
-  .ob-lift-chair { width: 48px; }
+  .ob-lift { width: 58%; }
 }
 @media (min-width: 1024px) {
-  .ob-lift { top: 34px; left: 44%; right: -6%; transform: rotate(-3.2deg); }
-  .ob-lift-run { left: 66%; }
-  .ob-lift-chair { width: 72px; transform: translateX(-50%) rotate(3.2deg); }
+  .ob-lift { width: 100%; aspect-ratio: 1440 / 210; }
+}
+.ob-lift-cable,
+.ob-lift-lights,
+.ob-lift-glow,
+.ob-lift-chase,
+.ob-lift-run {
+  position: absolute;
+  inset: 0;
+}
+.ob-lift-cable,
+.ob-lift-glow,
+.ob-lift-chase {
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 100%;
+}
+.ob-lift-cable { background-image: url("/seasonal/christmas-2026/lift-narrow.svg"); }
+.ob-glow-a { background-image: url("/seasonal/christmas-2026/lift-narrow-glow-a.svg"); }
+.ob-glow-b { background-image: url("/seasonal/christmas-2026/lift-narrow-glow-b.svg"); }
+.ob-lift-chase {
+  background-image: url("/seasonal/christmas-2026/lift-narrow-glow-a.svg"), url("/seasonal/christmas-2026/lift-narrow-glow-b.svg");
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+@media (min-width: 1024px) {
+  .ob-lift-cable { background-image: url("/seasonal/christmas-2026/lift-wide.svg"); }
+  .ob-glow-a { background-image: url("/seasonal/christmas-2026/lift-wide-glow-a.svg"); }
+  .ob-glow-b { background-image: url("/seasonal/christmas-2026/lift-wide-glow-b.svg"); }
+  .ob-lift-chase {
+    background-image: url("/seasonal/christmas-2026/lift-wide-glow-a.svg"), url("/seasonal/christmas-2026/lift-wide-glow-b.svg");
+  }
+}
+.ob-lift-lights {
+  opacity: var(--ob-glow);
+  transition: opacity 2s ease;
+}
+/* Rest positions (also the reduced-motion and paused state). */
+.ob-run-a { transform: translate(90.00%, 4.97%); }
+.ob-run-b { display: none; }
+@media (min-width: 1024px) {
+  .ob-run-a { transform: translate(70.00%, 1.24%); }
+  .ob-run-b { display: block; transform: translate(56.00%, 10.92%); }
+}
+/* The chair's grip (art 60,5 of 120x150) sits on the cable point. */
+.ob-chair {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22%;
+  max-width: 98px;
+  transform: translate(-50%, -3.33%);
+}
+@media (min-width: 1024px) {
+  .ob-chair { width: 9%; max-width: 128px; }
+}
+@media (min-width: 2200px) {
+  .ob-chair { max-width: 110px; }
+}
+.ob-chair-swing {
+  display: block;
+  transform-origin: 50% 3.33%;
+}
+.ob-chair .ob-art {
+  display: block;
+  filter: drop-shadow(0 12px 12px hsl(214 70% 4% / 0.5));
 }
 
-/* Hero snow flurry (components/seasonal/season-client.tsx). Each flake is a
-   full-height column that slides its own height, so it falls the hero. */
-.ob-flake {
+/* Christmas Eve: a sleigh across the sky (wide: right half only; narrow:
+   above the chairlift, clear of the greeting). */
+.ob-sleigh-run {
   position: absolute;
-  top: -24px;
-  height: 100%;
-  width: var(--size);
-  animation: ob-flake-fall var(--duration) linear var(--delay) both;
+  top: 34px;
+  left: 0;
+  width: 100%;
+  height: 0;
+  opacity: 0;
 }
-.ob-flake-crystal,
-.ob-flake-dot {
+.ob-sleigh {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: block;
-  animation: ob-flake-sway calc(var(--duration) / 2) ease-in-out var(--delay) 2 alternate both;
+  width: 104px;
+  aspect-ratio: 240 / 72;
+  background: url("/seasonal/christmas-2026/sleigh.svg") center / contain no-repeat;
 }
-.ob-flake-crystal {
-  width: var(--size);
-  aspect-ratio: 1;
-  background: url("/seasonal/christmas-2026/snowflake.svg") center / contain no-repeat;
+@media (min-width: 640px) {
+  .ob-sleigh-run { top: 6px; }
+  .ob-sleigh { width: 132px; }
 }
-.ob-flake-dot {
-  width: calc(var(--size) * 0.75);
-  aspect-ratio: 1;
+@media (min-width: 1024px) {
+  .ob-sleigh-run { top: 58px; }
+  .ob-sleigh { width: 210px; }
+}
+
+/* New Year: gold sparkles in the sky above the chairlift. */
+.ob-ny {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 60%;
+  right: 0;
+  height: 150px;
+}
+html[data-ob-phase="newyear"] .ob-ny {
+  display: block;
+}
+@media (min-width: 1024px) {
+  .ob-ny { left: 0; height: 100%; }
+}
+.ob-ny-spark {
+  filter: drop-shadow(0 0 6px hsl(42 90% 66% / 0.85));
+}
+
+/* "Pause holiday animations" (WCAG 2.2.2): bottom-right on the snow. */
+html[data-ob-season="christmas"] .ob-pause {
+  display: none;
+}
+html[data-ob-season="christmas"][data-ob-motion="ok"] .ob-pause {
+  display: grid;
+}
+.ob-pause {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  z-index: 20;
+  width: 40px;
+  height: 40px;
+  place-items: center;
   border-radius: 999px;
-  background: hsl(var(--season-snow) / 0.9);
+  border: 1px solid hsl(var(--season-gold) / 0.5);
+  color: hsl(var(--season-gold));
+  background: radial-gradient(circle at 35% 28%, #24426b, #0c182b 72%);
+  box-shadow: 0 6px 16px hsl(214 70% 4% / 0.45), inset 0 1px 0 hsl(0 0% 100% / 0.14);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
+.ob-pause:hover {
+  border-color: hsl(var(--season-gold) / 0.9);
+  transform: scale(1.06);
+}
+.ob-pause:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px hsl(var(--season-gold) / 0.55);
+}
+.ob-pause-flake {
+  width: 22px;
+  height: 22px;
+}
+.ob-pause[aria-pressed="true"] .ob-pause-flake {
+  opacity: 0.65;
+}
+.ob-pause-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border-radius: 999px;
+  background: hsl(var(--season-gold));
+  color: #0c182b;
+  box-shadow: 0 0 0 2px #0c182b;
+}
+.ob-pause-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Smaller touches
+   -------------------------------------------------------------------------- */
 
 /* "How it works": fresh tracks carve under the heading. */
 .ob-tracks .ob-art-tracks {
@@ -291,10 +657,21 @@ html[data-ob-season="christmas"] .ob-hero-pad { padding-bottom: 76px; }
 }
 
 /* Closing CTA: a stocking with a fitted boot inside, hung from the band's top
-   edge. --string is the length of its hanging cord. */
+   edge, with a warm glow behind it. --string is its hanging cord. */
 .ob-stocking-wrap {
   --string: 18px;
   padding-top: var(--string);
+}
+.ob-stocking-wrap::before {
+  content: "";
+  position: absolute;
+  left: -70%;
+  right: -70%;
+  top: 22%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: radial-gradient(circle, hsl(30 100% 64% / 0.3), hsl(30 100% 64% / 0) 62%);
+  opacity: var(--ob-halo);
 }
 .ob-stocking {
   position: relative;
@@ -308,12 +685,12 @@ html[data-ob-season="christmas"] .ob-hero-pad { padding-bottom: 76px; }
   bottom: 78%;
   left: 85.5%;
   width: 1.5px;
-  background: hsl(var(--season-snow) / 0.55);
+  background: linear-gradient(hsl(var(--season-snow) / 0.25), hsl(var(--season-gold) / 0.8));
 }
 .ob-stocking .ob-art-stocking {
   display: block;
   transform-origin: 85.5% 21%;
-  filter: drop-shadow(0 8px 14px hsl(214 60% 4% / 0.5));
+  filter: drop-shadow(0 10px 14px hsl(214 60% 4% / 0.55));
 }
 @media (min-width: 1024px) {
   .ob-stocking-wrap { --string: 34px; }
@@ -329,23 +706,113 @@ html[data-ob-season="christmas"] .ob-hero-pad { padding-bottom: 76px; }
   transform-origin: 30% 90%;
 }
 
+/* Footer greeting: the boot ornament sits in a small pool of warm light. */
+.ob-footer-boot::before {
+  content: "";
+  position: absolute;
+  inset: -60%;
+  border-radius: 999px;
+  background: radial-gradient(circle, hsl(36 100% 62% / 0.32), hsl(36 100% 62% / 0) 66%);
+}
+
 /* 404: a gift-wrapped boot parked in a snowdrift. */
 .ob-drift .ob-art-drift {
   display: block;
+}
+
+/* Privacy prompt: a hairline of tiny lights on its top edge. Text, choices,
+   order and behaviour are untouched; it is absolutely positioned, so the
+   prompt's layout does not change. */
+html[data-ob-season="christmas"] [aria-label="Analytics cookie preferences"]::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 24px;
+  right: 24px;
+  height: 6px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #ff6b74 0 1.5px, transparent 2.3px) 0 50% / 42px 6px repeat-x,
+    radial-gradient(circle, #f0c766 0 1.5px, transparent 2.3px) 14px 50% / 42px 6px repeat-x,
+    radial-gradient(circle, #3fae6f 0 1.5px, transparent 2.3px) 28px 50% / 42px 6px repeat-x;
 }
 
 /* --------------------------------------------------------------------------
    Motion — only when the head script allowed it AND the OS still agrees.
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
-  [data-ob-motion="ok"] .ob-lift-run {
-    animation: ob-lift-glide 3.4s cubic-bezier(0.2, 0.62, 0.28, 1) 0.3s both;
+  /* Hero reveal (one-off, done by 5s): the chairs ride in from the right edge
+     along the cable as the bulbs light up behind them. */
+  html[data-ob-motion="ok"]:not([data-ob-paused]):not([data-ob-done]) .ob-run-a {
+    animation: ob-glide-n 3.2s linear 0.25s both;
   }
-  [data-ob-motion="ok"] .ob-lift-chair .ob-art-chair {
-    animation: ob-chair-settle 1.2s ease-in-out 3.3s both;
+  html[data-ob-motion="ok"]:not([data-ob-paused]):not([data-ob-done]) .ob-chair-swing {
+    animation: ob-chair-ride 4.4s ease-in-out 0.25s both;
   }
-  [data-ob-motion="ok"] .ob-lift-chair:hover .ob-art-chair {
-    animation: ob-chair-sway 1.5s ease-in-out;
+  html[data-ob-motion="ok"]:not([data-ob-paused]):not([data-ob-done]) .ob-lift-lights {
+    animation: ob-lights-on 2.6s cubic-bezier(0.3, 0.5, 0.3, 1) 0.35s both;
+  }
+  html[data-ob-motion="ok"]:not([data-ob-paused]):not([data-ob-done]) .ob-greet::after {
+    animation: ob-sheen 1.6s ease-in-out 2.6s both;
+  }
+  @media (min-width: 1024px) {
+    html[data-ob-motion="ok"]:not([data-ob-paused]):not([data-ob-done]) .ob-run-a {
+      animation-name: ob-glide-a;
+    }
+    html[data-ob-motion="ok"]:not([data-ob-paused]):not([data-ob-done]) .ob-run-b {
+      animation: ob-glide-b 3.2s linear 0.25s both;
+    }
+  }
+
+  /* Lodge lights: held while the privacy prompt is open (up to 8s). */
+  html[data-ob-motion="ok"]:not([data-ob-paused]):not([data-ob-lodge]) .ob-ridge-glow {
+    opacity: 0;
+  }
+  html[data-ob-motion="ok"]:not([data-ob-paused])[data-ob-lodge="go"] .ob-ridge-glow {
+    animation: ob-ignite 1.6s ease-out both;
+  }
+
+  /* Christmas Eve, once a session: a sleigh crosses and the bulbs chase. */
+  html[data-ob-motion="ok"][data-ob-eve="play"]:not([data-ob-paused]):not([data-ob-done]) .ob-sleigh-run {
+    animation: ob-sleigh-narrow 3.4s cubic-bezier(0.35, 0.1, 0.45, 1) 1s both;
+  }
+  html[data-ob-motion="ok"][data-ob-eve="play"]:not([data-ob-paused]):not([data-ob-done]) .ob-lift-chase {
+    animation: ob-chase 1.8s ease-in-out 2.9s both;
+  }
+  @media (min-width: 1024px) {
+    html[data-ob-motion="ok"][data-ob-eve="play"]:not([data-ob-paused]):not([data-ob-done]) .ob-sleigh-run {
+      animation-name: ob-sleigh-wide;
+    }
+  }
+
+  /* Ambience loops (pausable). */
+  [data-ob-motion="ok"] .ob-flake {
+    animation: ob-fall calc(var(--d) * var(--k, 1)) linear var(--dl) infinite;
+  }
+  [data-ob-motion="ok"] .ob-flake > i {
+    animation: ob-sway var(--wd) ease-in-out var(--dl) infinite alternate;
+  }
+  [data-ob-motion="ok"] .ob-flake > i.ob-flake-crystal {
+    animation-name: ob-sway-spin;
+  }
+  [data-ob-motion="ok"] .ob-glow-a {
+    animation: ob-breathe 3.4s ease-in-out infinite alternate;
+  }
+  [data-ob-motion="ok"] .ob-glow-b {
+    animation: ob-breathe 4.3s ease-in-out -1.9s infinite alternate;
+  }
+  [data-ob-motion="ok"] .ob-stars-a {
+    animation: ob-breathe 5.2s ease-in-out infinite alternate;
+  }
+  [data-ob-motion="ok"] .ob-stars-b {
+    animation: ob-breathe-b 3.9s ease-in-out -2s infinite alternate;
+  }
+  [data-ob-motion="ok"] .ob-ny-spark {
+    animation: ob-twinkle 1.6s ease-in-out infinite alternate both;
+  }
+  html[data-ob-paused] :is(.ob-flake, .ob-flake > i, .ob-glow-a, .ob-glow-b, .ob-stars-a, .ob-stars-b, .ob-ny-spark),
+  html[data-ob-offscreen] :is(.ob-flake, .ob-flake > i, .ob-glow-a, .ob-glow-b, .ob-stars-a, .ob-stars-b, .ob-ny-spark) {
+    animation-play-state: paused;
   }
 
   [data-ob-motion="ok"] .ob-hat {
@@ -373,9 +840,6 @@ html[data-ob-season="christmas"] .ob-hero-pad { padding-bottom: 76px; }
   [data-ob-motion="ok"] .ob-stocking-wrap[data-play] .ob-stocking {
     animation: ob-stocking-drop 3.4s cubic-bezier(0.3, 0.7, 0.4, 1) both;
   }
-  [data-ob-motion="ok"] .ob-stocking:hover .ob-art-stocking {
-    animation: ob-stocking-sway 1.6s ease-in-out;
-  }
 
   [data-ob-motion="ok"] .ob-cta-sparkles:not([data-play]) .ob-cta-sparkle {
     opacity: 0;
@@ -394,34 +858,159 @@ html[data-ob-season="christmas"] .ob-hero-pad { padding-bottom: 76px; }
   [data-ob-motion="ok"] .ob-drift[data-play] .ob-drift-flake {
     animation: ob-drift-flake 3.6s linear both;
   }
+
+  /* Pointer reactions (hover on mice, tap anywhere via data-ob-tapped). */
+  @media (hover: hover) {
+    html[data-ob-motion="ok"] .ob-chair:hover .ob-chair-swing {
+      animation: ob-chair-rock 1.6s ease-in-out;
+    }
+    html[data-ob-motion="ok"] .ob-stocking:hover .ob-art-stocking {
+      animation: ob-stocking-sway 1.6s ease-in-out;
+    }
+  }
+  html[data-ob-motion="ok"] .ob-chair[data-ob-tapped] .ob-chair-swing {
+    animation: ob-chair-rock 1.6s ease-in-out;
+  }
+  html[data-ob-motion="ok"] .ob-stocking[data-ob-tapped] .ob-art-stocking {
+    animation: ob-stocking-sway 1.6s ease-in-out;
+  }
+  html[data-ob-motion="ok"] .ob-drift[data-play] .ob-art-drift[data-ob-tapped] {
+    animation: ob-wobble 0.9s ease-in-out;
+  }
 }
 
-/* Reduced motion / Save-Data: no flurry and no in-scene flakes at all. */
+/* Reduced motion / Save-Data: the finished, lit scene with nothing moving. */
 @media (prefers-reduced-motion: reduce) {
-  .ob-flake,
-  .ob-drift-flake {
-    display: none;
+  .ob-snow,
+  .ob-drift-flake,
+  .ob-pause,
+  .ob-sleigh-run {
+    display: none !important;
   }
 }
 html:not([data-ob-motion="ok"]) .ob-drift-flake {
   display: none;
 }
 
-@keyframes ob-lift-glide {
-  from { transform: translateX(-58vw); }
-  to { transform: translateX(0); }
+@keyframes ob-glide-a {
+  0% { transform: translate(120.00%, -66.86%); }
+  4% { transform: translate(114.24%, -56.34%); }
+  8% { transform: translate(108.93%, -47.27%); }
+  12% { transform: translate(104.07%, -39.48%); }
+  17% { transform: translate(98.59%, -31.29%); }
+  22% { transform: translate(93.73%, -24.55%); }
+  28% { transform: translate(88.66%, -18.05%); }
+  35% { transform: translate(83.73%, -12.25%); }
+  43% { transform: translate(79.26%, -7.42%); }
+  52% { transform: translate(75.53%, -3.72%); }
+  62% { transform: translate(72.74%, -1.14%); }
+  73% { transform: translate(70.98%, 0.40%); }
+  86% { transform: translate(70.14%, 1.12%); }
+  100% { transform: translate(70.00%, 1.24%); }
 }
-@keyframes ob-chair-settle {
-  0% { transform: rotate(0); }
-  25% { transform: rotate(-6deg); }
-  50% { transform: rotate(4deg); }
-  75% { transform: rotate(-1.5deg); }
+@keyframes ob-glide-b {
+  0% { transform: translate(106.00%, -42.51%); }
+  4% { transform: translate(100.24%, -33.68%); }
+  8% { transform: translate(94.93%, -26.17%); }
+  12% { transform: translate(90.07%, -19.81%); }
+  17% { transform: translate(84.59%, -13.22%); }
+  22% { transform: translate(79.73%, -7.91%); }
+  28% { transform: translate(74.66%, -2.90%); }
+  35% { transform: translate(69.73%, 1.46%); }
+  43% { transform: translate(65.26%, 4.98%); }
+  52% { transform: translate(61.53%, 7.59%); }
+  62% { transform: translate(58.74%, 9.34%); }
+  73% { transform: translate(56.98%, 10.37%); }
+  86% { transform: translate(56.14%, 10.84%); }
+  100% { transform: translate(56.00%, 10.92%); }
+}
+@keyframes ob-glide-n {
+  0% { transform: translate(130.00%, -14.69%); }
+  4% { transform: translate(125.39%, -11.67%); }
+  8% { transform: translate(121.15%, -9.07%); }
+  12% { transform: translate(117.26%, -6.84%); }
+  17% { transform: translate(112.87%, -4.48%); }
+  22% { transform: translate(108.98%, -2.53%); }
+  28% { transform: translate(104.93%, -0.65%); }
+  35% { transform: translate(100.99%, 1.03%); }
+  43% { transform: translate(97.41%, 2.43%); }
+  52% { transform: translate(94.42%, 3.52%); }
+  62% { transform: translate(92.19%, 4.27%); }
+  73% { transform: translate(90.79%, 4.73%); }
+  86% { transform: translate(90.11%, 4.94%); }
+  100% { transform: translate(90.00%, 4.97%); }
+}
+/* Riding: a slight trailing lean, then the chair swings forward as the cable
+   stops and settles (pendulum from the grip). */
+@keyframes ob-chair-ride {
+  0% { transform: rotate(-2.5deg); }
+  55% { transform: rotate(-1.5deg); }
+  72% { transform: rotate(4deg); }
+  82% { transform: rotate(-2.2deg); }
+  91% { transform: rotate(1deg); }
   100% { transform: rotate(0); }
 }
-@keyframes ob-chair-sway {
+@keyframes ob-chair-rock {
   0%, 100% { transform: rotate(0); }
-  30% { transform: rotate(5deg); }
-  65% { transform: rotate(-3deg); }
+  18% { transform: rotate(7deg); }
+  42% { transform: rotate(-5deg); }
+  64% { transform: rotate(2.6deg); }
+  84% { transform: rotate(-1deg); }
+}
+@keyframes ob-lights-on {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes ob-ignite {
+  0% { opacity: 0; }
+  16% { opacity: 0.85; }
+  24% { opacity: 0.2; }
+  38% { opacity: 1; }
+  50% { opacity: 0.65; }
+  100% { opacity: 1; }
+}
+@keyframes ob-sheen {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(110%); }
+}
+@keyframes ob-sleigh-narrow {
+  0% { opacity: 0; transform: translate(102%, 10px); }
+  12% { opacity: 1; }
+  72% { opacity: 1; }
+  100% { opacity: 0; transform: translate(70%, -6px); }
+}
+@keyframes ob-sleigh-wide {
+  0% { opacity: 0; transform: translate(101%, 26px); }
+  10% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(50%, -10px); }
+}
+@keyframes ob-chase {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); }
+  15% { opacity: 1; }
+  50% { clip-path: inset(0 25% 0 25%); }
+  85% { opacity: 1; }
+  100% { opacity: 0; clip-path: inset(0 0 0 100%); }
+}
+@keyframes ob-fall {
+  from { transform: translateY(-6%); }
+  to { transform: translateY(100%); }
+}
+@keyframes ob-sway {
+  from { transform: translateX(calc(var(--w) * -1)); }
+  to { transform: translateX(var(--w)); }
+}
+@keyframes ob-sway-spin {
+  from { transform: translateX(calc(var(--w) * -1)) rotate(-40deg); }
+  to { transform: translateX(var(--w)) rotate(40deg); }
+}
+@keyframes ob-breathe {
+  from { opacity: 1; }
+  to { opacity: 0.55; }
+}
+@keyframes ob-breathe-b {
+  from { opacity: 0.6; }
+  to { opacity: 0.15; }
 }
 @keyframes ob-hat-hop {
   0% { opacity: 0; transform: translateY(-10px) rotate(-30deg); }
@@ -456,15 +1045,11 @@ html:not([data-ob-motion="ok"]) .ob-drift-flake {
   30% { transform: rotate(-8deg); }
   65% { transform: rotate(5deg); }
 }
-@keyframes ob-flake-fall {
-  0% { opacity: 0; transform: translateY(0); }
-  10% { opacity: 0.95; }
-  82% { opacity: 0.85; }
-  100% { opacity: 0; transform: translateY(100%); }
-}
-@keyframes ob-flake-sway {
-  from { transform: translateX(-9px) rotate(-25deg); }
-  to { transform: translateX(9px) rotate(25deg); }
+@keyframes ob-wobble {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-3deg) translateY(-2px); }
+  55% { transform: rotate(2.4deg); }
+  80% { transform: rotate(-1deg); }
 }
 @keyframes ob-rise {
   from { opacity: 0; transform: translateY(14px) scale(0.96); }

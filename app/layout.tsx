@@ -14,6 +14,7 @@ import { TrackingConsent } from "@/components/tracking-consent"
 import { Suspense } from "react"
 import SeoJsonLd from "@/components/seo-jsonld"
 import { activeSeason, buildSeasonScript } from "@/lib/seasonal"
+import { SeasonTap } from "@/components/seasonal/season-client"
 
 // Self-hosted at build time via next/font — no runtime Google requests, zero CLS.
 const inter = Inter({
@@ -124,6 +125,8 @@ export default async function RootLayout({
         <Suspense fallback={null}>
           <TrackingConsent />
         </Suspense>
+        {/* Seasonal layer: tap reactions on decorations (no-op out of season) */}
+        {activeSeason ? <SeasonTap /> : null}
       </body>
     </html>
   )

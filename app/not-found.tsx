@@ -19,7 +19,7 @@ export default function AppNotFound() {
       <div className="container mx-auto px-4 flex min-h-[60vh] flex-col items-center justify-center text-center">
         {/* Christmas (lib/seasonal.ts): a gift-wrapped boot parked in a snowdrift */}
         <SeasonPlay className="ob-season-only ob-drift relative mx-auto mb-6 w-52 sm:w-60">
-          <span className="ob-art ob-art-drift" />
+          <span className="ob-art ob-art-drift" data-ob-tap="" />
           {[18, 46, 70].map((left, index) => (
             <span
               key={left}
