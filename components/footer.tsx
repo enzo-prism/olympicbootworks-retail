@@ -1,3 +1,4 @@
+import PrismSignature from "./PrismSignature"
 import { ShopHours } from "@/components/shop-hours"
 import Link from "next/link"
 import Image from "next/image"
@@ -173,16 +174,9 @@ export default function Footer() {
               Privacy
             </Link>
             <CookieSettingsButton />
-            <Link
-              href="https://www.design-prism.com/?utm_source=olympicbootworks&utm_medium=referral&utm_campaign=olympicbootworks_2025-07"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors inline-block py-1.5"
-            >
-              website design
-            </Link>
           </div>
         </div>
+        <PrismSignature />
       </div>
     </footer>
   )
